@@ -1,0 +1,55 @@
+version: "3.8"
+
+services:
+  backend:
+    build:
+      context: ./Backend
+    container_name: library-backend
+    ports:
+      - "5000:5000"
+    environment:
+      DB_HOST: db
+      DB_USER: libraryuser
+      DB_PASSWORD: root
+      DB_NAME: library_mgmt
+    depends_on:
+      - db
+    networks:
+      - library-network
+
+  frontend:
+    build:
+      context: ./Frontend/libFrontend
+    container_name: library-frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+    networks:
+      - library-network
+
+  db:
+    image: mysql:8.0
+    container_name: library-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: library_mgmt
+      MYSQL_USER: libraryuser
+      MYSQL_PASSWORD: root
+      MYSQL_CHARSET: utf8mb4
+      MYSQL_COLLATION: utf8mb4_general_ci
+    ports:
+     - "3307:3306"
+
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - library-network
+
+volumes:
+  mysql_data:
+
+networks:
+  library-network:
+    driver: bridge
